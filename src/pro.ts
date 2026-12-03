@@ -18,7 +18,7 @@ export const SPONSORS: SponsorsConfig = {
 export const PRO_UI = {
 	panelTitle: 'Template results (Pro)',
 	proSummary: 'Pro adds enable rules by folder or property, refresh after selected property changes, and a results panel.',
-	priceText: 'Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.',
+	priceText: 'Sponsor $29 once or $9 a month. When you have paid $29 in total, Pro stays on.',
 };
 
 type Listener = () => void;
