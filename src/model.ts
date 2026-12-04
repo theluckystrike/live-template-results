@@ -29,7 +29,7 @@ export function commands(source: string): CommandRange[] {
   // Inline code does not continue past a paragraph.
   if (line.trim() === '') { ticks = ''; continue; }
   // These contexts are outside the supported plain-paragraph syntax.
-  if (/^(?: {4}|\t|\s*>)/.test(line)) continue;
+  if (/^(?:\uFEFF)?(?: {4}|\t|\s*>)/.test(line)) continue;
   for (let i = 0; i < line.length;) {
    if (htmlCode) { const end = line.toLowerCase().indexOf(`</${htmlCode}>`, i); if (end < 0) break; i = end + htmlCode.length + 3; htmlCode = ''; continue; }
    if (comment) { const end = line.indexOf('-->', i); if (end < 0) break; comment = false; i = end + 3; continue; }
@@ -75,12 +75,16 @@ export function rendererInput(source: string): string {
 }
 
 export interface EnableRules { enabled: string[]; disabled: string[]; folders: string; property: string }
-export function enabledFor(path: string, metadata: Record<string, unknown>, rules: EnableRules, pro: boolean): boolean {
- if (rules.disabled.includes(path)) return false;
- if (rules.enabled.includes(path)) return true;
+function normPath(p: string): string { return p.replace(/\\/g, '/'); }
+export function enabledFor(path: string, metadata: Record<string, unknown> | null | undefined, rules: EnableRules, pro: boolean): boolean {
+ const target = normPath(path);
+ if (rules.disabled.some((p) => normPath(p) === target)) return false;
+ if (rules.enabled.some((p) => normPath(p) === target)) return true;
  if (!pro) return false;
- const folders = rules.folders.split('\n').map((s) => s.trim().replace(/^\/+|\/+$/g, '')).filter(Boolean);
- return folders.some((folder) => path.startsWith(folder + '/')) || (rules.property.trim() !== '' && metadata[rules.property.trim()] === true);
+ const folders = rules.folders.split(/\r?\n/).map((s) => normPath(s.trim()).replace(/^\/+|\/+$/g, '')).filter(Boolean);
+ const prop = rules.property.trim();
+ const propMatch = prop !== '' && metadata != null && Object.prototype.hasOwnProperty.call(metadata, prop) && metadata[prop] === true;
+ return folders.some((folder) => target.startsWith(folder + '/')) || propMatch;
 }
 
 /** One queue for the plugin. A failed or obsolete job does not stop later jobs. */

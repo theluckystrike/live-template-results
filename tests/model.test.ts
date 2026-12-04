@@ -15,6 +15,15 @@ describe('trust rules', () => {
  it('accepts the Boolean property', () => expect(enabledFor('A.md', { 'live-results': true }, rules, true)).toBe(true));
  it('keeps a manual disable above rules', () => expect(enabledFor('Trusted/Blocked.md', { 'live-results': true }, rules, true)).toBe(false));
  it('does not enable notes through empty rules', () => expect(enabledFor('A.md', {}, { enabled: [], disabled: [], folders: '\n/', property: '' }, true)).toBe(false));
+ it('normalizes Windows backslashes and CRLF folder rules', () => {
+  const winRules = { enabled: [], disabled: ['Trusted\\Blocked.md'], folders: 'Trusted\\Sub\\\r\nWork/Notes', property: 'live-results' };
+  expect(enabledFor('Trusted\\Sub\\A.md', {}, winRules, true)).toBe(true);
+  expect(enabledFor('Trusted/Blocked.md', { 'live-results': true }, winRules, true)).toBe(false);
+ });
+ it('guards against null metadata and prototype property keys', () => {
+  expect(enabledFor('A.md', null, { enabled: [], disabled: [], folders: '', property: 'live-results' }, true)).toBe(false);
+  expect(enabledFor('A.md', {}, { enabled: [], disabled: [], folders: '', property: 'toString' }, true)).toBe(false);
+ });
 });
 describe('render queue', () => {
  it('serializes jobs and executes each once', async () => {
@@ -47,4 +56,5 @@ describe('nested code contexts', () => {
  it('excludes a fence nested under a list marker', () => expect(commands('- ```js\n  <%+ 1 %>\n  ```')).toEqual([]));
  it('excludes HTML code elements', () => expect(commands('<code><%+ 1 %></code>')).toEqual([]));
  it('excludes multiline HTML pre elements', () => expect(commands('<pre>\n<%+ 1 %>\n</pre>')).toEqual([]));
+ it('excludes indented code after a leading UTF-8 BOM', () => expect(commands('\uFEFF    <%+ 1 %>')).toEqual([]));
 });

@@ -16,4 +16,13 @@ describe('LiveTemplateResultsPlugin', () => {
 		expect(normalizeSettings({ enabled: 5, folders: false })).toEqual(DEFAULT_SETTINGS);
 		expect(normalizeSettings(null)).toEqual(DEFAULT_SETTINGS);
 	});
+
+	it('clears state cleanly on onunload', async () => {
+		const app = App.createConfigured__({ files: { 'notes/a.md': '# Hello world' } });
+		const plugin = new LiveTemplateResultsPlugin(app as never, manifest as never);
+		await plugin.loadSettings();
+		plugin.onunload();
+		expect(plugin.pro).toBeNull();
+		expect(plugin.editors.size).toBe(0);
+	});
 });

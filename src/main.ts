@@ -15,10 +15,13 @@ export default class LiveTemplateResultsPlugin extends Plugin {
  readonly editors = new Set<ResultsEditor>();
  readonly queue = new RenderQueue();
  private metadata = new Map<string, string>();
+ private unloaded = false;
  async onload(): Promise<void> {
+  this.unloaded = false;
   // First: "What's new" reads its state before the settings load (packages/hello). It does not wait.
   setupHello(this, WHATS_NEW);
   await this.loadSettings();
+  if (this.unloaded) return;
   const pro = createGitHubSponsors(this.app, this.manifest.id, SPONSORS, this);
   pro.init(); this.pro = pro; bindPro(pro);
   const tab = new LiveTemplateResultsSettingTab(this.app, this);
@@ -42,6 +45,7 @@ export default class LiveTemplateResultsPlugin extends Plugin {
   this.registerEvent(this.app.vault.on('rename', (file, oldPath) => { void this.forget(oldPath, file.path); }));
   this.registerEvent(this.app.vault.on('delete', (file) => { void this.forget(file.path); }));
   this.app.workspace.onLayoutReady(() => {
+   if (this.unloaded) return;
    void pro.refresh();
    this.registerInterval(window.setInterval(() => void pro.refresh(), 6 * 60 * 60 * 1000));
   });
@@ -104,5 +108,5 @@ export default class LiveTemplateResultsPlugin extends Plugin {
   if (disabled && newPath !== undefined && !this.settings.disabled.includes(newPath)) this.settings.disabled.push(newPath);
   this.metadata.delete(path); this.syncEditors(); await this.saveSettings();
  }
- onunload(): void { for (const editor of [...this.editors]) editor.destroy(); resetPro(); }
+ onunload(): void { this.unloaded = true; for (const editor of [...this.editors]) editor.destroy(); this.metadata.clear(); this.pro = null; resetPro(); }
 }

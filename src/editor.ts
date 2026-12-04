@@ -17,7 +17,7 @@ class ResultWidget extends WidgetType {
   el.textContent = this.error ? ` ${this.text}` : this.text || '(empty result)';
   el.setAttribute('aria-label', this.error ? this.text : `Template result: ${this.text}. Edit command.`);
   el.setAttribute('role', 'button'); el.tabIndex = 0;
-  const edit = () => { view.dispatch({ selection: { anchor: this.from + 3 }, scrollIntoView: true }); view.focus(); };
+  const edit = () => { view.dispatch({ selection: { anchor: Math.min(this.from + 3, view.state.doc.length) }, scrollIntoView: true }); view.focus(); };
   el.addEventListener('pointerdown', (event) => { event.preventDefault(); edit(); });
   el.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); edit(); } });
   return el;
@@ -68,7 +68,7 @@ export class ResultsEditor {
  }
  requestMetadataRefresh(source: string): void {
   if (this.busy || this.running > 0 || !this.allowed || !isPro()) return;
-  this.metadataSource = source;
+  this.metadataSource = source.replace(/\r\n?/g, '\n');
   this.flushMetadataRefresh();
  }
  private flushMetadataRefresh(): void {
