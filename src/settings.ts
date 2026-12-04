@@ -22,7 +22,23 @@ export class LiveTemplateResultsSettingTab extends PluginSettingTab {
  productSettingDefinitions(): SettingDefinitionItem[] {
   return [
    { name: 'Trusted notes', desc: 'Use the enable command only for notes with scripts you trust. Templater code can change files or send note data to services chosen by the script. Source edits need a refresh.' },
-   { name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'live-template-results', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
+   {
+    name: 'Pro catalog value',
+    visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch',
+    render: (setting: Setting) => {
+     setting.settingEl.empty();
+     renderProValueCard(setting.settingEl, {
+      pluginId: 'live-template-results',
+      surface: 'settings',
+      detail: PRO_UI.proSummary,
+      proFeatures: [
+       'Auto-enable trusted folders (with subfolders) or notes matching a Boolean property',
+       'Auto-refresh open enabled notes when watched frontmatter properties change',
+       'Inspect cached commands, rendered output, and errors in the results panel',
+      ],
+     });
+    },
+   }, ...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
    { name: 'Enable folders (Pro)', desc: 'One vault folder per line. This permits commands in that folder and its subfolders. Only add folders with trusted notes.', control: { type: 'textarea', key: 'folders', defaultValue: '' } },
    { name: 'Enable property (Pro)', desc: 'Enable a note when this property is the Boolean value true. Empty turns the rule off.', control: { type: 'text', key: 'property', defaultValue: '' } },
    { name: 'Refresh properties (Pro)', desc: 'Comma-separated property names. Refresh an open enabled note when one changes. Changes during a render do not start another refresh.', control: { type: 'text', key: 'watch', defaultValue: '' } },
